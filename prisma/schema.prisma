@@ -1,0 +1,128 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum CategoryType {
+  expense
+  income
+  both
+}
+
+enum Period {
+  weekly
+  monthly
+  yearly
+}
+
+enum PaymentMethod {
+  cash
+  card
+  bank_transfer
+  digital_wallet
+  other
+}
+
+enum RecurringFrequency {
+  daily
+  weekly
+  monthly
+  yearly
+}
+
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  password        String
+  firstName       String?
+  lastName        String?
+  avatar          String?
+  isEmailVerified Boolean    @default(false)
+  role            Role       @default(user)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  categories      Category[]
+  expenses        Expense[]
+  incomes         Income[]
+  budgets         Budget[]
+}
+
+model Category {
+  id               String       @id @default(uuid())
+  name             String
+  icon             String?      @default("category")
+  color            String?      @default("#6B7280")
+  type             CategoryType @default(expense)
+  parentCategoryId String?
+  parentCategory   Category?    @relation("ParentCategory", fields: [parentCategoryId], references: [id])
+  subcategories    Category[]   @relation("ParentCategory")
+  isDefault        Boolean      @default(false)
+  userId           String?
+  user             User?        @relation(fields: [userId], references: [id])
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  expenses         Expense[]
+  incomes          Income[]
+  budgets          Budget[]
+
+  @@unique([name, userId])
+}
+
+model Expense {
+  id            String        @id @default(uuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  amount        Float
+  currency      String        @default("USD")
+  categoryId    String?
+  category      Category?     @relation(fields: [categoryId], references: [id])
+  description   String?
+  date          DateTime      @default(now())
+  paymentMethod PaymentMethod @default(cash)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Income {
+  id                 String              @id @default(uuid())
+  userId             String
+  user               User                @relation(fields: [userId], references: [id])
+  amount             Float
+  currency           String              @default("USD")
+  source             String
+  categoryId         String?
+  category           Category?           @relation(fields: [categoryId], references: [id])
+  description        String?
+  date               DateTime            @default(now())
+  isRecurring        Boolean             @default(false)
+  recurringFrequency RecurringFrequency?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model Budget {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  name           String
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id])
+  amount         Float
+  currency       String    @default("USD")
+  period         Period
+  startDate      DateTime
+  endDate        DateTime?
+  alertThreshold Int       @default(80)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

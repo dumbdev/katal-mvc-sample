@@ -1,0 +1,104 @@
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser{{timestamp}}@example.com",
+  "password": "TestPassword123!",
+  "firstName": "Test",
+  "lastName": "User"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser{{timestamp}}@example.com",
+  "password": "TestPassword123!"
+}
+
+### Create Category
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test Category",
+  "color": "#123456",
+  "icon": "test"
+}
+
+### Get All Categories
+GET {{baseUrl}}/categories?page=1&limit=10&sortBy=name&sortOrder=asc
+Authorization: Bearer {{token}}
+
+### Create Budget
+POST {{baseUrl}}/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test Budget",
+  "categoryId": "{{categoryId}}",
+  "amount": 1000,
+  "currency": "USD",
+  "period": "monthly",
+  "startDate": "2025-10-15T00:00:00.000Z"
+}
+
+### Get All Budgets
+GET {{baseUrl}}/budgets?page=1&limit=10&sortBy=createdAt&sortOrder=desc
+Authorization: Bearer {{token}}
+
+### Create Income
+POST {{baseUrl}}/incomes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 500,
+  "currency": "USD",
+  "source": "Job",
+  "categoryId": "{{categoryId}}",
+  "date": "2025-10-15T00:00:00.000Z"
+}
+
+### Get All Incomes
+GET {{baseUrl}}/incomes?page=1&limit=10&sortBy=createdAt&sortOrder=desc
+Authorization: Bearer {{token}}
+
+### Create Expense
+POST {{baseUrl}}/expenses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 100,
+  "currency": "USD",
+  "categoryId": "{{categoryId}}",
+  "description": "Test Expense",
+  "date": "2025-10-15T00:00:00.000Z",
+  "paymentMethod": "cash"
+}
+
+### Get All Expenses
+GET {{baseUrl}}/expenses?page=1&limit=10&sortBy=date&sortOrder=desc
+Authorization: Bearer {{token}}
+
+### Delete Expense
+DELETE {{baseUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{token}}
+
+### Delete Category
+DELETE {{baseUrl}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Delete Budget
+DELETE {{baseUrl}}/budgets/{{budgetId}}
+Authorization: Bearer {{token}}
+
+### Delete Income
+DELETE {{baseUrl}}/incomes/{{incomeId}}
+Authorization: Bearer {{token}}
+
